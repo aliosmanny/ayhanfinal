@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Yönetimi & .NET Geliştirme - 64 Soru</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --correct-bg: #dcfce7;
+            --correct-border: #10b981;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --border: #e2e8f0;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: 16px; shadow: 0 10px 15px rgba(0,0,0,0.1); }
+        header { text-align: center; border-bottom: 3px solid var(--primary); margin-bottom: 30px; padding-bottom: 10px; }
+        .stats-bar { position: sticky; top: 10px; background: var(--primary); color: white; padding: 10px 20px; border-radius: 50px; display: flex; justify-content: space-between; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-weight: bold; margin-bottom: 20px; }
+        .question { margin-bottom: 25px; padding: 20px; border: 2px solid var(--border); border-radius: 12px; transition: 0.3s; }
+        .question-text { font-weight: 700; font-size: 1.1rem; margin-bottom: 15px; display: block; }
+        code { background: #f8fafc; padding: 2px 6px; border-radius: 4px; font-family: 'Consolas', monospace; color: #be185d; }
+        .options { display: grid; gap: 10px; }
+        label { padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; display: flex; align-items: center; transition: 0.2s; }
+        label:hover { background-color: #f8fafc; }
+        input[type="radio"] { margin-right: 12px; width: 18px; height: 18px; }
+
+        /* Dinamik sınıflar */
+        .q-correct { border-color: var(--correct-border); background-color: #f0fdf4; }
+        .q-wrong { border-color: var(--wrong-border); background-color: #fef2f2; }
+        .opt-correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; font-weight: bold; }
+        .opt-wrong { background-color: var(--wrong-bg) !important; border-color: var(--wrong-border) !important; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Full Stack & Sistem Sınavı</h1>
+        <p>Toplam 64 Soru - Anlık Geri Bildirimli</p>
+    </header>
+
+    <div class="stats-bar">
+        <span>Doğru: <span id="correct-count">0</span></span>
+        <span>Yanlış: <span id="wrong-count">0</span></span>
+        <span>İlerleme: <span id="progress">0/64</span></span>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const quizData = [
+        // İLK 45 SORU (Önceki gruptan)
+        { q: "wsl -l -v komutundaki -v parametresi neyi ifade eder?", a: ["version", "virtual", "verbose", "verify"], c: 2 },
+        { q: "wsl -l -o komutunun çalışması için hangisi gereklidir?", a: ["root yetkisi", "Apache servisi", "internet bağlantısı", "Ubuntu kurulu olması"], c: 2 },
+        { q: "wsl --install komutunun varsayılan davranışı nedir?", a: ["Sadece WSL çekirdeğini kurar", "Ubuntu’yu indirir ve çalıştırır", "Tüm Linux dağıtımlarını kurar", "Sadece listeleme yapar"], c: 1 },
+        { q: "wsl --install ubuntu komutu ne yapar?", a: ["Ubuntu’yu siler", "Ubuntu’yu günceller", "Ubuntu dağıtımını kurar ve başlatır", "Ubuntu’yu export eder"], c: 2 },
+        { q: "wsl --install debian komutu aşağıdakilerden hangisini yapar?", a: ["Debian’ı kaldırır", "Debian dağıtımını kurar ve başlatır", "Debian’ı WSL1’e çevirir", "Debian’ı yedekler"], c: 1 },
+        { q: "wsl --unregister ubuntu komutunun sonucu nedir?", a: ["Ubuntu durdurulur", "Ubuntu resetlenir", "Ubuntu tamamen silinir", "Ubuntu export edilir"], c: 2 },
+        { q: "wsl -t ubuntu komutunun görevi nedir?", a: ["Ubuntu’yu çalıştırır", "Ubuntu’yu siler", "Ubuntu’yu durdurur", "Ubuntu’yu günceller"], c: 2 },
+        { q: "wsl -d ubuntu komutu ne işe yarar?", a: ["Ubuntu’yu siler", "Ubuntu dağıtımını çalıştırır", "Ubuntu’yu export eder", "Ubuntu’yu resetler"], c: 1 },
+        { q: "wsl -d ubuntu --user user komutunun farkı nedir?", a: ["Ubuntu’yu root ile başlatır", "Ubuntu’yu belirtilen kullanıcıyla başlatır", "Ubuntu’yu guest modda açar", "Ubuntu’yu safe mode’da açar"], c: 1 },
+        { q: "wsl --export ubuntu ubuntu.img komutu ne yapar?", a: ["Ubuntu’yu çalıştırır", "Ubuntu’yu siler", "Ubuntu’yu disk image olarak dışa aktarır", "Ubuntu’yu günceller"], c: 2 },
+        { q: "wsl --import ubuntu2 . ubuntu.img komutunun doğru açıklaması hangisidir?", a: ["Var olan Ubuntu’nun üzerine yazar", "Ubuntu’yu günceller", "Image dosyasından yeni bir dağıtım oluşturur", "Ubuntu’yu çalıştırır"], c: 2 },
+        { q: "sudo apt update komutunun temel amacı nedir?", a: ["Paketleri silmek", "Sistem güncellemesi yapmak", "Paket listesini güncellemek", "Kernel güncellemek"], c: 2 },
+        { q: "Apache HTTP Web Server kurulumu için doğru komut hangisidir?", a: ["apt install apache", "apt install httpd", "apt install apache2", "apt install webserver"], c: 2 },
+        { q: "sudo apt install php libapache2-mod-php komutu ne sağlar?", a: ["PHP’yi siler", "PHP’yi Apache ile entegre eder", "Apache’yi durdurur", "PHP’yi sadece CLI için kurar"], c: 1 },
+        { q: "sudo apt install php-xdebug komutunun amacı nedir?", a: ["PHP’yi hızlandırmak", "PHP için debug desteği sağlamak", "PHP’yi güncellemek", "PHP’yi silmek"], c: 1 },
+        { q: "sudo systemctl restart apache2.service komutu ne işe yarar?", a: ["Apache’yi siler", "Apache’yi durdurur", "Apache’yi yeni ayarlarla yeniden başlatır", "PHP’yi yeniden derler"], c: 2 },
+        { q: "sudo service apache2 restart komutu aşağıdakilerden hangisidir?", a: ["systemctl’in eski alternatifidir", "Apache’yi siler", "PHP’yi kapatır", "Kernel’i restart eder"], c: 0 },
+        { q: "sudo chown $(whoami):$(whoami) /var/www/html komutunun amacı nedir?", a: ["Klasörü silmek", "Apache’yi durdurmak", "Kullanıcıya yazma yetkisi vermek", "PHP’yi güncellemek"], c: 2 },
+        { q: "sudo chown $(whoami):$(whoami) /var/www/html/* komutu neyi kapsar?", a: ["Sadece klasörü", "Sadece Apache kullanıcılarını", "Klasör içindeki tüm dosyaları", "Sadece PHP dosyalarını"], c: 2 },
+        { q: "Ubuntu’da VS Code kurmak için kullanılan doğru komut hangisidir?", a: ["apt install vscode", "snap install code --classic", "dnf install code", "yum install code"], c: 1 },
+        { q: "code --install-extension xdebug.php-debug komutu ne yapar?", a: ["PHP’ye Xdebug kurar", "Apache’ye modül ekler", "VS Code’a PHP debug eklentisi kurar", "PHP’yi siler"], c: 2 },
+        { q: "sudo su komutunun temel işlevi nedir?", a: ["Kullanıcıdan çıkmak", "Root yetkisine geçmek", "Apache’yi restart etmek", "PHP’yi güncellemek"], c: 1 },
+        { q: "exit komutu ne yapar?", a: ["Terminali kapatır", "Sistemi kapatır", "Root kullanıcıdan çıkar", "Apache’yi durdurur"], c: 2 },
+        { q: "PHP sürümünü otomatik değişken olarak almak için hangisi kullanılır?", a: ["php -v", "PHPVER=$(php -r 'echo PHP_MAJOR_VERSION.')", "apt list php", "service php info"], c: 1 },
+        { q: "upload_max_filesize ayarı neyi kontrol eder?", a: ["POST isteği toplam boyutunu", "Tek dosya upload limitini", "Apache RAM kullanımını", "PHP versiyonunu"], c: 1 },
+        { q: "Hangi ayar POST isteğinin toplam boyutunu sınırlar?", a: ["upload_max_filesize", "memory_limit", "post_max_size", "max_execution_time"], c: 2 },
+        { q: "Aşağıdakilerden hangisi doğru bir yapılandırmadır?", a: ["post_max_size < upload_max_filesize", "upload_max_filesize > post_max_size", "post_max_size ≥ upload_max_filesize", "upload_max_filesize = 0"], c: 2 },
+        { q: "hostname -I komutunun temel amacı nedir?", a: ["Windows IP'sini verir", "Hostname değiştirir", "WSL Ubuntu’nun NAT IP adresini gösterir", "Portları listeler"], c: 2 },
+        { q: "netsh interface portproxy... komutu ne işe yarar?", a: ["Portu kapatır", "Apache'yi durdurur", "Windows’tan Ubuntu’ya port yönlendirme yapar", "IP değiştirir"], c: 2 },
+        { q: "netsh interface portproxy show all komutu ne yapar?", a: ["Firewall listeler", "Tanımlı port yönlendirmelerini görüntüler", "Port kapatır", "Apache durumu"], c: 1 },
+        { q: "netsh interface portproxy delete... ne yapar?", a: ["Portu siler", "Ubuntu durdurur", "Yönlendirmeyi kaldırır", "Firewall siler"], c: 2 },
+        { q: "New-NetFirewallRule... komutunun görevi nedir?", a: ["Ubuntu firewall", "Apache başlat", "Windows Güvenlik Duvarı izni", "Portproxy"], c: 2 },
+        { q: "sudo apt update ne yapar?", a: ["Restart", "Upgrade", "Paket listesini günceller", "Kernel"], c: 2 },
+        { q: "sudo apt upgrade ne yapar?", a: ["Yeni kur", "Sil", "Kurulu paketleri yükseltir", "Yamaları indir"], c: 2 },
+        { q: "snap'teki --classic parametresi ne içindir?", a: ["Silmek", "Sandbox dışına erişim", "Root yetkisi", "Kapatmak"], c: 1 },
+        { q: "snap install chromium ne kurar?", a: ["Chrome", "Firefox", "Chromium tarayıcı", "Server"], c: 2 },
+        { q: "code komutu ne yapar?", a: ["Kurulum", "VS Code’u çalıştırır", "Sil", "Update"], c: 1 },
+        { q: "code komutu çalışmazsa alternatif?", a: ["apt run", "snap exec", "snap run code", "sudo code"], c: 2 },
+        { q: "chromium komutu ne yapar?", a: ["Kur", "Sil", "Tarayıcıyı başlatır", "Güncelle"], c: 2 },
+        { q: "add-apt-repository ppa:dotnet/backports neden kullanılır?", a: ["Repo ekle", "Yeni .NET sürümlerini almak", "Kernel", "Snap"], c: 1 },
+        { q: "sudo apt install wget neden gereklidir?", a: ["Server", "Dosya indirmek için", "Update", ".NET"], c: 1 },
+        { q: "wget ... packages-microsoft-prod.deb ne yapar?", a: [".NET SDK", "Microsoft repo dosyasını indirir", "Debian günceller", "Yapılandır"], c: 1 },
+        { q: "sudo dpkg -i packages-microsoft-prod.deb ne yapar?", a: ["Sil", ".deb dosyasını kurar", "Temizle", "Güncelle"], c: 1 },
+        { q: "Microsoft deposundan sonra neden update yapılır?", a: ["Silmek", "Repo'yu aktif etmek", "Kernel", "Snap"], c: 1 },
+        { q: "sudo apt install dotnet-sdk-9.0 ne kurar?", a: ["Runtime", "C#", ".NET SDK (Geliştirme+Runtime)", "VS Code"], c: 2 },
+
+        // YENİ EKLENEN SORULAR (19 Adet)
+        { q: "mkdir webapi1 komutunun temel görevi nedir?", a: ["Dizine geçmek", "Dizini silmek", "Yeni bir dizin oluşturmak", "Proje çalıştırmak"], c: 2 },
+        { q: "cd webapi1 komutu hangi işlemi gerçekleştirir?", a: ["Dizin oluşturur", "Dizin derler", "Dizine geçiş yapar", "Dizin çalıştırır"], c: 2 },
+        { q: "dotnet new webapi -n MySecureApi ne yapar?", a: ["API çalıştırır", "Yeni Web API projesi oluşturur", "Razor Pages oluşturur", "Blazor oluşturur"], c: 1 },
+        { q: "cd MySecureApi komutunun amacı nedir?", a: ["Proje oluşturmak", "Proje silmek", "Proje dizinine geçmek", "Proje derlemek"], c: 2 },
+        { q: "dotnet build komutu aşağıdakilerden hangisini yapar?", a: ["Çalıştırır", "Projeyi derleyerek hata kontrolü yapar", "Sertifika üretir", "Endpoint oluşturur"], c: 1 },
+        { q: "dotnet run --launch-profile https ne sağlar?", a: ["HTTP çalıştır", "Docker başlat", "Uygulamayı HTTPS profili ile çalıştırır", "Derleme yap"], c: 2 },
+        { q: "dotnet dev-certs https --trust komutunun görevi nedir?", a: ["HTTPS kapat", "HTTPS sertifikasını güvenilir yapmak", "Projeyi sil", "İptal et"], c: 1 },
+        { q: "wget https://localhost:5260 neden kullanılır?", a: ["Derlemek", "Sertifika üretmek", "HTTPS isteği ile test etmek", "Controller ekle"], c: 2 },
+        { q: "su root komutunun amacı nedir?", a: ["Kullanıcı ekle", "Root yetkisiyle oturum açmak", "Update", "Restart"], c: 1 },
+        { q: "apk update komutu ne işe yarar?", a: ["Sil", "Güncelle", "Paket listesini günceller", "User ekle"], c: 2 },
+        { q: "apk add chromium aşağıdakilerden hangisini yapar?", a: ["Çalıştır", "Güncelle", "Chromium tarayıcısını kurar", "Kaldır"], c: 2 },
+        { q: "Aşağıdakilerden hangisi Alpine Linux’un paket yöneticisidir?", a: ["apt", "yum", "dnf", "apk"], c: 3 },
+        { q: "cd ~ komutunun görevi nedir?", a: ["Kök dizin", "Geri dön", "Home dizinine geçmek", "Dizin oluştur"], c: 2 },
+        { q: "apk upgrade komutu ne yapar?", a: ["Liste indir", "Kurulu paketleri günceller", "Kur", "Kapat"], c: 1 },
+        { q: "#rm -r webApps satırı neden çalıştırılmaz?", a: ["Yetki yok", "Hatalı sözdizimi", "Yorum satırı olduğu için", "Paket eksik"], c: 2 },
+        { q: "mkdir webApps komutu ne yapar?", a: ["Giriş yap", "Sil", "Dizin oluşturur", "Çalıştır"], c: 2 },
+        { q: "cd webApps komutunun amacı nedir?", a: ["Silmek", "Dizine geçmek", "Derlemek", "Çalıştırmak"], c: 1 },
+        { q: "dotnet --info ne için kullanılır?", a: ["Proje oluştur", "Çalıştır", "Kurulum ve sürüm bilgilerini görmek", "Derle"], c: 2 },
+        { q: "dotnet new webapp hangisini oluşturur?", a: ["Konsol", "Web API", "Razor Pages tabanlı web uygulaması", "Blazor"], c: 2 }
+    ];
+
+    let corrects = 0;
+    let wrongs = 0;
+    let solved = 0;
+
+    const content = document.getElementById('quiz-content');
+
+    quizData.forEach((item, index) => {
+        const qBox = document.createElement('div');
+        qBox.className = 'question';
+        qBox.id = `q-${index}`;
+
+        let optionsHTML = '';
+        item.a.forEach((opt, optIdx) => {
+            optionsHTML += `
+                <label id="label-${index}-${optIdx}">
+                    <input type="radio" name="q${index}" onclick="checkAnswer(${index}, ${optIdx})">
+                    ${String.fromCharCode(65+optIdx)}) ${opt}
+                </label>
+            `;
+        });
+
+        qBox.innerHTML = `
+            <span class="question-text">${index + 1}. ${item.q}</span>
+            <div class="options">${optionsHTML}</div>
+        `;
+        content.appendChild(qBox);
+    });
+
+    function checkAnswer(qIdx, optIdx) {
+        const qItem = quizData[qIdx];
+        const qBox = document.getElementById(`q-${qIdx}`);
+        const selectedLabel = document.getElementById(`label-${qIdx}-${optIdx}`);
+        const correctLabel = document.getElementById(`label-${qIdx}-${qItem.c}`);
+
+        if (qBox.classList.contains('disabled')) return;
+
+        solved++;
+        if (optIdx === qItem.c) {
+            corrects++;
+            qBox.classList.add('q-correct');
+            selectedLabel.classList.add('opt-correct');
+        } else {
+            wrongs++;
+            qBox.classList.add('q-wrong');
+            selectedLabel.classList.add('opt-wrong');
+            correctLabel.classList.add('opt-correct');
+        }
+
+        qBox.classList.add('disabled');
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById('correct-count').innerText = corrects;
+        document.getElementById('wrong-count').innerText = wrongs;
+        document.getElementById('progress').innerText = `${solved}/64`;
+    }
+</script>
+
+</body>
+</html>
